@@ -807,7 +807,7 @@
             {%- else -%}
               <h2 id="ftw-sheet-title"></h2>
             {%- endif -%}
-            <p class="ftw-sheet__price" id="ftw-sheet-price">{%- if ftw_page_product != blank -%}{%- if ftw_page_product.available -%}{{ ftw_page_product.price | money }}{%- else -%}SOLD OUT{%- endif -%}{%- endif -%}</p>
+            <p class="ftw-sheet__price{% if ftw_page_product != blank and ftw_page_product.available and ftw_page_product.compare_at_price > ftw_page_product.price %} is-sale{% endif %}" id="ftw-sheet-price">{%- if ftw_page_product != blank -%}{%- if ftw_page_product.available -%}{%- if ftw_page_product.compare_at_price > ftw_page_product.price -%}<span class="ftw-sale">SALE</span><s class="ftw-price__was">{{ ftw_page_product.compare_at_price | money }}</s><span class="ftw-price__now">{{ ftw_page_product.price | money }}</span>{%- else -%}{{ ftw_page_product.price | money }}{%- endif -%}{%- else -%}SOLD OUT{%- endif -%}{%- endif -%}</p>
             <ul class="ftw-sheet__lines" id="ftw-sheet-lines">
               {%- if ftw_page_product != blank and ftw_page_product.description != blank -%}
                 <li>{{ ftw_page_product.description | strip_html }}</li>

@@ -180,6 +180,25 @@
     return (Number(cents) / 100).toFixed(0) + " Kč";
   }
 
+  function salePriceMarkup(now, was, withLabel) {
+    if (!was) return escapeHtml(now || "");
+    const label = withLabel === false ? "" : `<span class="ftw-sale">SALE</span>`;
+    return `${label}<s class="ftw-price__was">${escapeHtml(was)}</s><span class="ftw-price__now">${escapeHtml(now)}</span>`;
+  }
+
+  function setSheetPrice(now, was, available) {
+    const el = $("#ftw-sheet-price");
+    if (!el) return;
+    if (!available) {
+      el.classList.remove("is-sale");
+      el.textContent = "SOLD OUT";
+      return;
+    }
+    const compare = was || "";
+    el.classList.toggle("is-sale", Boolean(compare));
+    el.innerHTML = salePriceMarkup(now, compare);
+  }
+
   function updateTrayCart(count) {
     const el = $("#cart-count");
     if (el) el.textContent = String(count ?? 0);
@@ -1220,6 +1239,7 @@
   function catalogCard(product, collections) {
     const variants = (product.variants || []).map((variant) => {
       const cents = Math.round(Number(variant.price || 0) * 100);
+      const compareCents = Math.round(Number(variant.compare_at_price || 0) * 100);
       const options = [variant.option1, variant.option2, variant.option3].filter(
         (value) => value && value !== "Default Title"
       );
@@ -1229,6 +1249,7 @@
         title: variant.title,
         available: variant.available !== false,
         price: formatMoney(cents),
+        compare: compareCents > cents ? formatMoney(compareCents) : null,
         options,
         image: typeof image === "string" ? image : null,
       };
@@ -1240,6 +1261,7 @@
     const title = product.title || "Piece";
     const type = product.product_type || "";
     const price = first?.price || "";
+    const compare = first?.compare || "";
     const img = images[0] || first?.image || "";
     const outfitImage = variants.find((variant) => variant.image)?.image || img;
     const options = Array.isArray(product.options) ? product.options : [];
@@ -1252,6 +1274,7 @@
       data-drop="new"
       data-created="${created}"
       data-price="${escapeHtml(price)}"
+      data-compare="${escapeHtml(compare)}"
       data-image="${escapeHtml(img)}"
       data-outfit-image="${escapeHtml(outfitImage)}"
       data-images='${escapeHtml(JSON.stringify(images))}'
@@ -1263,6 +1286,7 @@
       data-variants='${escapeHtml(JSON.stringify(variants))}'>
       <div class="ftw-product__media">
         ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" width="600" height="720" loading="lazy" crossorigin="anonymous">` : ""}
+        ${available && compare ? `<span class="ftw-product__sale">SALE</span>` : ""}
         ${
           available
             ? `<button type="button" class="ftw-product__quick" data-ftw-quick-add aria-label="Choose size and color">+ ADD</button>`
@@ -1271,7 +1295,7 @@
       </div>
       <div class="ftw-product__meta">
         <span class="ftw-product__name">${escapeHtml(title)}</span>
-        <span class="ftw-product__price">${available ? escapeHtml(price) : "SOLD OUT"}</span>
+        <span class="ftw-product__price${available && compare ? " is-sale" : ""}">${available ? salePriceMarkup(price, compare, false) : "SOLD OUT"}</span>
       </div>
     </a>`;
   }
@@ -1577,7 +1601,7 @@
   function syncVariantFromOptions() {
     const match = findMatchingVariant();
     selectedVariantId = match ? match.id : null;
-    if (match?.price) $("#ftw-sheet-price").textContent = match.price;
+    if (match?.price) setSheetPrice(match.price, match.compare, match.available !== false);
 
     const btn = $("#ftw-sheet-add");
     if (!btn) return;
@@ -1680,7 +1704,7 @@
     sheetImageIndex = 0;
 
     $("#ftw-sheet-title").textContent = title;
-    $("#ftw-sheet-price").textContent = sheetAvailable ? price : "SOLD OUT";
+    setSheetPrice(price, card.dataset.compare, sheetAvailable);
     $("#ftw-sheet-lines").innerHTML = descLines(desc)
       .map((l) => `<li>${l}</li>`)
       .join("");
@@ -2039,7 +2063,7 @@
       sizeBtn.classList.add("is-active");
       selectedVariantId = Number(sizeBtn.dataset.variantId);
       const match = sheetVariants.find((v) => String(v.id) === String(selectedVariantId));
-      if (match?.price) $("#ftw-sheet-price").textContent = match.price;
+      if (match?.price) setSheetPrice(match.price, match.compare, match.available !== false);
       syncAddButton();
       return;
     }

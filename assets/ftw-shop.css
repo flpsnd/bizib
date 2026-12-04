@@ -39,6 +39,7 @@ body.ftw-mode .shopify-section:has(.ftw-shop) {
   --ftw-on-ink: #fff;
   --ftw-soft: #ddd;
   --ftw-scrim: rgba(0, 0, 0, 0.28);
+  --ftw-sale: #d10000;
   --ftw-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ftw-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
   --ftw-side: 180px;
@@ -73,6 +74,7 @@ html[data-ftw-theme="dark"] .ftw-shop {
   --ftw-on-ink: #111;
   --ftw-soft: #333;
   --ftw-scrim: rgba(0, 0, 0, 0.55);
+  --ftw-sale: #ff4d4d;
 }
 
 .ftw-logo img.ftw-logo__dark,
@@ -790,6 +792,40 @@ html[data-ftw-theme="dark"] .ftw-product__media img {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.04em;
+}
+
+.ftw-product__price.is-sale,
+.ftw-sheet__price.is-sale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+}
+
+.ftw-product__sale {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  color: var(--ftw-sale);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ftw-sale,
+.ftw-price__now {
+  color: var(--ftw-sale);
+  font-weight: 700;
+}
+
+.ftw-price__was {
+  color: var(--ftw-muted);
+  font-weight: 500;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .ftw-empty {
@@ -2706,7 +2742,8 @@ body.ftw-sheet-open {
   }
 
   .ftw-product__name,
-  .ftw-product__price {
+  .ftw-product__price,
+  .ftw-product__sale {
     font-size: 12px;
   }
 

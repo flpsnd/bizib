@@ -29,7 +29,7 @@
 {%- capture variants_json -%}
 [
 {%- for v in product.variants -%}
-  {"id":{{ v.id }},"title":{{ v.title | json }},"available":{% if v.available %}true{% else %}false{% endif %},"price":{{ v.price | money | json }},"options":{{ v.options | json }},"image":{% if v.image %}{{ v.image | image_url: width: 1200 | json }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}
+  {"id":{{ v.id }},"title":{{ v.title | json }},"available":{% if v.available %}true{% else %}false{% endif %},"price":{{ v.price | money | json }},"compare":{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %},"options":{{ v.options | json }},"image":{% if v.image %}{{ v.image | image_url: width: 1200 | json }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 ]
 {%- endcapture -%}
@@ -67,8 +67,9 @@
   data-tags="{{ product.tags | join: '|' | escape }}"
   data-drop="{{ drop_key }}"
   data-created="{{ product.created_at | date: '%s' }}"
-  data-price="{{ product.price | money | escape }}"
-  data-price-cents="{{ product.price }}"
+  data-price="{{ variant.price | money | escape }}"
+  data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}"
+  data-price-cents="{{ variant.price }}"
   data-image="{{ img | escape }}"
   data-outfit-image="{{ outfit_img | escape }}"
   data-images="{{ images_json | strip | escape }}"
@@ -88,6 +89,9 @@
       loading="lazy"
       crossorigin="anonymous"
     >
+    {%- if product.available and variant.compare_at_price > variant.price -%}
+      <span class="ftw-product__sale">SALE</span>
+    {%- endif -%}
     {%- if product.available -%}
       <button type="button" class="ftw-product__quick" data-ftw-quick-add aria-label="Choose size and color">
         + ADD
@@ -98,9 +102,14 @@
   </div>
   <div class="ftw-product__meta">
     <span class="ftw-product__name">{{ product.title }}</span>
-    <span class="ftw-product__price">
+    <span class="ftw-product__price{% if product.available and variant.compare_at_price > variant.price %} is-sale{% endif %}">
       {%- if product.available -%}
-        {{ product.price | money }}
+        {%- if variant.compare_at_price > variant.price -%}
+          <s class="ftw-price__was">{{ variant.compare_at_price | money }}</s>
+          <span class="ftw-price__now">{{ variant.price | money }}</span>
+        {%- else -%}
+          {{ variant.price | money }}
+        {%- endif -%}
       {%- else -%}
         SOLD OUT
       {%- endif -%}
