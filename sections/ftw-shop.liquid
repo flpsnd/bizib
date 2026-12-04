@@ -112,11 +112,13 @@
       <time class="ftw-lock__clock" id="ftw-lock-clock">00:00</time>
       <p class="ftw-lock__date" id="ftw-lock-date"></p>
       <div class="ftw-lock__notes">
-        <div class="ftw-lock__note" role="status">
+        <div class="ftw-lock__note ftw-lock__note--sale" role="status">
           <span class="ftw-lock__note-icon" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="7" fill="#4CD964"></rect>
-              <path d="M8.2 10.2h15.6a1.6 1.6 0 0 1 1.6 1.6v7.4a1.6 1.6 0 0 1-1.6 1.6h-7.1L12 24.2v-3.4H8.2a1.6 1.6 0 0 1-1.6-1.6v-7.4a1.6 1.6 0 0 1 1.6-1.6Z" fill="#fff"></path>
+              <rect width="32" height="32" rx="8" fill="#000"></rect>
+              <circle cx="11.2" cy="11.2" r="2.3" stroke="#fff" stroke-width="1.7"></circle>
+              <circle cx="20.8" cy="20.8" r="2.3" stroke="#fff" stroke-width="1.7"></circle>
+              <path d="M22.4 9.2L9.6 22.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"></path>
             </svg>
           </span>
           <span class="ftw-lock__note-copy">
@@ -124,7 +126,7 @@
               <strong>BIZIBOIZ</strong>
               <span>now</span>
             </span>
-            <span class="ftw-lock__note-text">NEW DROP LIVE NOW</span>
+            <span class="ftw-lock__note-text">BLACK WEEKEND SALE</span>
           </span>
         </div>
       </div>
@@ -178,7 +180,7 @@
                 {%- endif -%}
               {%- endfor -%}
               {%- if rendered_announce == 0 -%}
-                <span class="ftw-announce__item">BIZIBOIZ — NEW DROP LIVE</span>
+                <span class="ftw-announce__item">BLACK WEEKEND LIVE</span>
                 <span class="ftw-announce__sep" aria-hidden="true">//</span>
                 <span class="ftw-announce__item">FREE CZ/SK SHIPPING OVER 4000CZK/164EUR</span>
                 <span class="ftw-announce__sep" aria-hidden="true">//</span>
@@ -1045,7 +1047,7 @@
     {
       "name": "FTW Shop",
       "blocks": [
-        { "type": "announce", "settings": { "text": "BIZIBOIZ — NEW DROP LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND LIVE" } },
         { "type": "announce", "settings": { "text": "FREE CZ/SK SHIPPING OVER 4000CZK/164EUR" } },
         { "type": "announce", "settings": { "text": "EU INTERNATIONAL SHIPPING" } },
         { "type": "announce", "settings": { "text": "FOLLOW @BIZIBOIZ" } },
