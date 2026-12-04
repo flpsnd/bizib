@@ -56,7 +56,7 @@
     endif
   endfor
   if show_announce and announce_count == 0
-    assign announce_count = 4
+    assign announce_count = 10
   endif
 
   assign orders = 0
@@ -180,14 +180,10 @@
                 {%- endif -%}
               {%- endfor -%}
               {%- if rendered_announce == 0 -%}
-                <span class="ftw-announce__item">BLACK WEEKEND LIVE</span>
-                <span class="ftw-announce__sep" aria-hidden="true">//</span>
-                <span class="ftw-announce__item">FREE CZ/SK SHIPPING OVER 4000CZK/164EUR</span>
-                <span class="ftw-announce__sep" aria-hidden="true">//</span>
-                <span class="ftw-announce__item">EU INTERNATIONAL SHIPPING</span>
-                <span class="ftw-announce__sep" aria-hidden="true">//</span>
-                <span class="ftw-announce__item">FOLLOW @BIZIBOIZ</span>
-                <span class="ftw-announce__sep" aria-hidden="true">//</span>
+                {%- for n in (1..10) -%}
+                  <span class="ftw-announce__item">BLACK WEEKEND SALE LIVE</span>
+                  <span class="ftw-announce__sep" aria-hidden="true">//</span>
+                {%- endfor -%}
               {%- endif -%}
             </div>
           {%- endfor -%}
@@ -1047,10 +1043,16 @@
     {
       "name": "FTW Shop",
       "blocks": [
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND LIVE" } },
-        { "type": "announce", "settings": { "text": "FREE CZ/SK SHIPPING OVER 4000CZK/164EUR" } },
-        { "type": "announce", "settings": { "text": "EU INTERNATIONAL SHIPPING" } },
-        { "type": "announce", "settings": { "text": "FOLLOW @BIZIBOIZ" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
         { "type": "category", "settings": { "label": "JACKETS" } },
         { "type": "category", "settings": { "label": "HOODIES & SWEATSHIRTS" } },
         { "type": "category", "settings": { "label": "BOTTOMS" } },

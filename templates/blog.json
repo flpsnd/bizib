@@ -3,30 +3,6 @@
     "ftw_shop": {
       "type": "ftw-shop",
       "blocks": {
-        "announce_1": {
-          "type": "announce",
-          "settings": {
-            "text": "BLACK WEEKEND LIVE"
-          }
-        },
-        "announce_2": {
-          "type": "announce",
-          "settings": {
-            "text": "FREE CZ/SK SHIPPING OVER 4000CZK/164EUR"
-          }
-        },
-        "announce_3": {
-          "type": "announce",
-          "settings": {
-            "text": "EU INTERNATIONAL SHIPPING"
-          }
-        },
-        "announce_4": {
-          "type": "announce",
-          "settings": {
-            "text": "FOLLOW @BIZIBOIZ"
-          }
-        },
         "cat_jackets": {
           "type": "category",
           "settings": {
@@ -82,6 +58,66 @@
             "collection": "accessories",
             "label": "ACCESSORIES"
           }
+        },
+        "announce_1": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_2": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_3": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_4": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_5": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_6": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_7": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_8": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_9": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
+        },
+        "announce_10": {
+          "type": "announce",
+          "settings": {
+            "text": "BLACK WEEKEND SALE LIVE"
+          }
         }
       },
       "block_order": [
@@ -89,6 +125,12 @@
         "announce_2",
         "announce_3",
         "announce_4",
+        "announce_5",
+        "announce_6",
+        "announce_7",
+        "announce_8",
+        "announce_9",
+        "announce_10",
         "cat_jackets",
         "cat_hoodies",
         "cat_bottoms",
@@ -111,5 +153,7 @@
       }
     }
   },
-  "order": ["ftw_shop"]
+  "order": [
+    "ftw_shop"
+  ]
 }
