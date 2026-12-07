@@ -56,7 +56,7 @@
     endif
   endfor
   if show_announce and announce_count == 0
-    assign announce_count = 10
+    assign announce_count = 3
   endif
 
   assign orders = 0
@@ -115,10 +115,9 @@
         <div class="ftw-lock__note ftw-lock__note--sale" role="status">
           <span class="ftw-lock__note-icon" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="8" fill="#000"></rect>
-              <circle cx="11.2" cy="11.2" r="2.3" stroke="#fff" stroke-width="1.7"></circle>
-              <circle cx="20.8" cy="20.8" r="2.3" stroke="#fff" stroke-width="1.7"></circle>
-              <path d="M22.4 9.2L9.6 22.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"></path>
+              <path fill="#1f7a43" d="M16 5.6 20.6 13.2h-1.8l4.2 6.2h-2.4L25.4 26H6.6l4.8-6.6H9l4.2-6.2h-1.8L16 5.6Z"></path>
+              <path fill="#145c32" d="M14.2 26h3.6V30h-3.6z"></path>
+              <path fill="#e10600" d="m16 2.4.9 1.85 2.05.2-1.55 1.35.48 2L16 6.7l-1.88 1.1.48-2-1.55-1.35 2.05-.2L16 2.4Z"></path>
             </svg>
           </span>
           <span class="ftw-lock__note-copy">
@@ -126,7 +125,7 @@
               <strong>BIZIBOIZ</strong>
               <span>now</span>
             </span>
-            <span class="ftw-lock__note-text">BLACK WEEKEND SALE</span>
+            <span class="ftw-lock__note-text">Order before 15/12 to make sure your order arrives before Xmas</span>
           </span>
         </div>
       </div>
@@ -180,8 +179,8 @@
                 {%- endif -%}
               {%- endfor -%}
               {%- if rendered_announce == 0 -%}
-                {%- for n in (1..10) -%}
-                  <span class="ftw-announce__item">BLACK WEEKEND SALE LIVE</span>
+                {%- for n in (1..3) -%}
+                  <span class="ftw-announce__item">ORDER BEFORE 15/12 TO MAKE SURE YOUR ORDER ARRIVES BEFORE XMAS</span>
                   <span class="ftw-announce__sep" aria-hidden="true">//</span>
                 {%- endfor -%}
               {%- endif -%}
@@ -1043,16 +1042,9 @@
     {
       "name": "FTW Shop",
       "blocks": [
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
-        { "type": "announce", "settings": { "text": "BLACK WEEKEND SALE LIVE" } },
+        { "type": "announce", "settings": { "text": "Order before 15/12 to make sure your order arrives before Xmas" } },
+        { "type": "announce", "settings": { "text": "Order before 15/12 to make sure your order arrives before Xmas" } },
+        { "type": "announce", "settings": { "text": "Order before 15/12 to make sure your order arrives before Xmas" } },
         { "type": "category", "settings": { "label": "JACKETS" } },
         { "type": "category", "settings": { "label": "HOODIES & SWEATSHIRTS" } },
         { "type": "category", "settings": { "label": "BOTTOMS" } },
