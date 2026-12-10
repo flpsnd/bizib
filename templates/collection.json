@@ -62,19 +62,19 @@
         "announce_1": {
           "type": "announce",
           "settings": {
-            "text": "Order before 15/12 to make sure your order arrives before Xmas"
+            "text": "Order before 12.12 to make sure your order arrives before Xmas"
           }
         },
         "announce_2": {
           "type": "announce",
           "settings": {
-            "text": "Order before 15/12 to make sure your order arrives before Xmas"
+            "text": "Order before 12.12 to make sure your order arrives before Xmas"
           }
         },
         "announce_3": {
           "type": "announce",
           "settings": {
-            "text": "Order before 15/12 to make sure your order arrives before Xmas"
+            "text": "Order before 12.12 to make sure your order arrives before Xmas"
           }
         }
       },
