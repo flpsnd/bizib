@@ -17,6 +17,34 @@
   let sheetImages = [];
   let sheetImageIndex = 0;
   let sheetAvailable = true;
+  let sheetExternalUrl = "";
+  let sheetExternalLabel = "SELECT SIZE";
+
+  function externalButtonLabel(type) {
+    const key = String(type || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return /^(tshirts?|tees?)$/.test(key) ? "SELECT COLOR & SIZE" : "SELECT SIZE";
+  }
+
+  // Shopify's public products.json does not expose custom product metafields.
+  const externalCatalog = (() => {
+    try {
+      const entries = JSON.parse(document.getElementById("ftw-external-products")?.textContent || "[]");
+      return new Map(entries.filter((p) => p?.handle && p?.url).map((p) => [p.handle, p]));
+    } catch (_) {
+      return new Map();
+    }
+  })();
+
+  function externalUrlFor(card) {
+    const raw = card?.dataset?.externalUrl || externalCatalog.get(card?.dataset?.product)?.url || "";
+    if (!raw) return "";
+    try {
+      const url = new URL(raw);
+      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
 
   const shopDocumentTitle = root.dataset.ftwProduct
     ? root.dataset.shopTitle || "BIZIBOIZ"
@@ -72,6 +100,8 @@
     card.dataset.image = data.image || "";
     card.dataset.description = data.description || "";
     card.dataset.available = data.available ? "1" : "0";
+    card.dataset.externalUrl = data.externalUrl || "";
+    card.dataset.type = data.type || "";
     card.dataset.variantId = data.variantId || "";
     card.dataset.url = data.url || "";
     card.dataset.variants = JSON.stringify(data.variants || []);
@@ -316,7 +346,7 @@
       } catch (_) {}
     }
     return $$(".ftw-product", root)
-      .filter((card) => card.dataset.available !== "0")
+      .filter((card) => card.dataset.available !== "0" && !externalUrlFor(card))
       .map((card) => ({
         id: Number(card.dataset.productId) || 0,
         handle: card.dataset.product || "",
@@ -377,7 +407,7 @@
     const left = Math.max(0, freeShipCents(currency) - cartSubtotal(cart));
     const picks = pickUpsells(
       getUpsellPool().filter((p) => {
-        if (p.available === false) return false;
+        if (p.available === false || externalCatalog.has(p.handle) || externalUrlFor(findProductCard(p.handle))) return false;
         if (p.id && inCartIds.has(Number(p.id))) return false;
         if (p.handle && inCartHandles.has(p.handle)) return false;
         return true;
@@ -675,7 +705,7 @@
     });
 
     $$(".ftw-product", root).forEach((card) => {
-      if (card.dataset.available === "0") return;
+      if (card.dataset.available === "0" || externalUrlFor(card)) return;
       const collections = card.dataset.collections || "";
       const baseTitle = card.dataset.title || "Piece";
       const handle = card.dataset.product || baseTitle;
@@ -1257,6 +1287,8 @@
     const images = (product.images || []).map((image) => image.src).filter(Boolean);
     const first = variants.find((variant) => variant.available) || variants[0];
     const available = variants.some((variant) => variant.available);
+    const externalUrl = externalCatalog.get(product.handle)?.url || "";
+    const displayAvailable = available || Boolean(externalUrl);
     const created = Math.floor(new Date(product.created_at || 0).getTime() / 1000) || 0;
     const title = product.title || "Piece";
     const type = product.product_type || "";
@@ -1265,7 +1297,7 @@
     const img = images[0] || first?.image || "";
     const outfitImage = variants.find((variant) => variant.image)?.image || img;
     const options = Array.isArray(product.options) ? product.options : [];
-    return `<a class="ftw-product${available ? "" : " is-sold"}" href="/products/${escapeHtml(product.handle)}" role="listitem"
+    return `<a class="ftw-product${displayAvailable ? "" : " is-sold"}" href="/products/${escapeHtml(product.handle)}" role="listitem"
       data-product="${escapeHtml(product.handle)}"
       data-title="${escapeHtml(title)}"
       data-collections="${escapeHtml(collections || "")}"
@@ -1281,21 +1313,22 @@
       data-url="/products/${escapeHtml(product.handle)}"
       data-variant-id="${first?.id || ""}"
       data-available="${available ? "1" : "0"}"
+      data-external-url="${escapeHtml(externalUrl)}"
       data-description=""
       data-options='${escapeHtml(JSON.stringify(options))}'
       data-variants='${escapeHtml(JSON.stringify(variants))}'>
       <div class="ftw-product__media">
         ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" width="600" height="720" loading="lazy" crossorigin="anonymous">` : ""}
-        ${available && compare ? `<span class="ftw-product__sale">SALE</span>` : ""}
+        ${displayAvailable && compare ? `<span class="ftw-product__sale">SALE</span>` : ""}
         ${
-          available
+          externalUrl ? "" : available
             ? `<button type="button" class="ftw-product__quick" data-ftw-quick-add aria-label="Choose size and color">+ ADD</button>`
             : `<span class="ftw-product__stamp">SOLD OUT</span>`
         }
       </div>
       <div class="ftw-product__meta">
         <span class="ftw-product__name">${escapeHtml(title)}</span>
-        <span class="ftw-product__price${available && compare ? " is-sale" : ""}">${available ? salePriceMarkup(price, compare, false) : "SOLD OUT"}</span>
+        <span class="ftw-product__price${displayAvailable && compare ? " is-sale" : ""}">${displayAvailable ? salePriceMarkup(price, compare, false) : "SOLD OUT"}</span>
       </div>
     </a>`;
   }
@@ -1489,6 +1522,11 @@
   function syncAddButton() {
     const btn = $("#ftw-sheet-add");
     if (!btn) return;
+    if (sheetExternalUrl) {
+      btn.textContent = sheetExternalLabel;
+      btn.disabled = false;
+      return;
+    }
     if (!sheetAvailable) {
       btn.textContent = "SOLD OUT";
       btn.disabled = true;
@@ -1623,6 +1661,12 @@
     const host = $("#ftw-sheet-sizes");
     host.innerHTML = "";
     selectedVariantId = null;
+    if (sheetExternalUrl) {
+      sheetOptionDefs = [];
+      sheetSelectedOptions = [];
+      syncAddButton();
+      return;
+    }
     sheetOptionDefs = parseOptions(card.dataset.options);
     if (!sheetOptionDefs.length) sheetOptionDefs = inferOptionDefs(sheetVariants);
 
@@ -1698,13 +1742,15 @@
     const image = card.dataset.image || card.querySelector("img")?.src || "";
     const desc = sheetDescription(card);
     if (title) document.title = `${title} – ${root.dataset.shopTitle || "BIZIBOIZ"}`;
+    sheetExternalUrl = externalUrlFor(card);
+    sheetExternalLabel = externalButtonLabel(card.dataset.type || externalCatalog.get(card.dataset.product)?.type);
     sheetAvailable = card.dataset.available !== "0";
     sheetVariants = parseVariants(card.dataset.variants);
     sheetImages = parseImages(card.dataset.images, image);
     sheetImageIndex = 0;
 
     $("#ftw-sheet-title").textContent = title;
-    setSheetPrice(price, card.dataset.compare, sheetAvailable);
+    setSheetPrice(price, card.dataset.compare, sheetAvailable || Boolean(sheetExternalUrl));
     $("#ftw-sheet-lines").innerHTML = descLines(desc)
       .map((l) => `<li>${l}</li>`)
       .join("");
@@ -1830,6 +1876,12 @@
 
   async function addVariantToCart(variantId, { openBag = false, sourceBtn = null } = {}) {
     if (!variantId) return false;
+    const id = String(variantId);
+    const externalVariant = $$(".ftw-product", root).some((card) =>
+      externalUrlFor(card) && (String(card.dataset.variantId) === id ||
+        parseVariants(card.dataset.variants).some((v) => String(v.id) === id))
+    ) || [...externalCatalog.values()].some((p) => (p.variantIds || []).some((v) => String(v) === id));
+    if (externalVariant) return false;
 
     if (isLocal) {
       const count = Number($("#cart-count")?.textContent || 0) + 1;
@@ -1866,6 +1918,10 @@
 
   async function addToCart() {
     const addBtn = $("#ftw-sheet-add");
+    if (sheetExternalUrl) {
+      if (!addBtn?.disabled) window.open(sheetExternalUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!selectedVariantId || addBtn?.disabled) {
       toast("PICK YOUR OPTIONS.");
       return;

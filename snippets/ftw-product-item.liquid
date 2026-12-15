@@ -4,6 +4,11 @@
 {%- endcomment -%}
 {%- liquid
   assign variant = product.selected_or_first_available_variant
+  assign external_url = product.metafields.custom.external_purchase_url.value
+  assign display_available = product.available
+  if external_url != blank
+    assign display_available = true
+  endif
   if product.featured_media
     assign img = product.featured_media | image_url: width: 1200
   else
@@ -56,7 +61,7 @@
   endfor
 -%}
 <a
-  class="ftw-product{% unless product.available %} is-sold{% endunless %}"
+  class="ftw-product{% unless display_available %} is-sold{% endunless %}"
   href="{{ product.url }}"
   role="listitem"
   data-product="{{ product.handle }}"
@@ -76,6 +81,7 @@
   data-url="{{ product.url }}"
   data-variant-id="{{ variant.id }}"
   data-available="{% if product.available %}1{% else %}0{% endif %}"
+  data-external-url="{{ external_url | escape }}"
   data-description="{{ desc | escape }}"
   data-options="{{ options_json | strip | escape }}"
   data-variants="{{ variants_json | strip | escape }}"
@@ -89,10 +95,12 @@
       loading="lazy"
       crossorigin="anonymous"
     >
-    {%- if product.available and variant.compare_at_price > variant.price -%}
+    {%- if display_available and variant.compare_at_price > variant.price -%}
       <span class="ftw-product__sale">SALE</span>
     {%- endif -%}
-    {%- if product.available -%}
+    {%- if external_url != blank -%}
+      {%- comment -%}External products use the product sheet, not local quick-add.{%- endcomment -%}
+    {%- elsif product.available -%}
       <button type="button" class="ftw-product__quick" data-ftw-quick-add aria-label="Choose size and color">
         + ADD
       </button>
@@ -102,8 +110,8 @@
   </div>
   <div class="ftw-product__meta">
     <span class="ftw-product__name">{{ product.title }}</span>
-    <span class="ftw-product__price{% if product.available and variant.compare_at_price > variant.price %} is-sale{% endif %}">
-      {%- if product.available -%}
+    <span class="ftw-product__price{% if display_available and variant.compare_at_price > variant.price %} is-sale{% endif %}">
+      {%- if display_available -%}
         {%- if variant.compare_at_price > variant.price -%}
           <s class="ftw-price__was">{{ variant.compare_at_price | money }}</s>
           <span class="ftw-price__now">{{ variant.price | money }}</span>

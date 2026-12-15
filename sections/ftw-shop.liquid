@@ -391,6 +391,20 @@
         <h1 class="visually-hidden">BIZIBOIZ Shop</h1>
       {%- endif -%}
 
+      {%- comment -%}External collaboration metadata for JS-hydrated catalog cards.{%- endcomment -%}
+      <script type="application/json" id="ftw-external-products">
+        [
+          {%- assign external_i = 0 -%}
+          {%- for external_product in collections['external-collaborations'].products -%}
+            {%- assign external_url = external_product.metafields.custom.external_purchase_url.value -%}
+            {%- if external_url != blank -%}
+              {%- if external_i > 0 -%},{%- endif -%}
+              {"handle":{{ external_product.handle | json }},"url":{{ external_url | json }},"type":{{ external_product.type | json }},"variantIds":[{%- for v in external_product.variants -%}{{ v.id | json }}{% unless forloop.last %},{% endunless %}{%- endfor -%}]}
+              {%- assign external_i = external_i | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        ]
+      </script>
       <div class="ftw-grid" id="ftw-grid" role="list" data-catalog-total="{{ collections.all.products_count | default: 0 }}">
         {%- assign rendered = 0 -%}
         {%- assign ftw_upsell_json = '' -%}
@@ -412,7 +426,7 @@
                 {%- endif -%}
               {%- endfor -%}
             {%- endunless -%}
-            {%- if upsell_ok and product.available -%}
+            {%- if upsell_ok and product.available and product.metafields.custom.external_purchase_url.value == blank -%}
               {%- assign uv = product.selected_or_first_available_variant -%}
               {%- if uv != blank -%}
                 {%- capture upsell_row -%}
@@ -644,6 +658,16 @@
   {%- if ftw_page_product != blank -%}
     {%- liquid
       assign ftw_page_variant = ftw_page_product.selected_or_first_available_variant
+      assign ftw_page_external_url = ftw_page_product.metafields.custom.external_purchase_url.value
+      assign ftw_page_display_available = ftw_page_product.available
+      assign ftw_page_external_label = 'SELECT SIZE'
+      assign ftw_page_type_key = ftw_page_product.type | handleize
+      if ftw_page_type_key == 't-shirt' or ftw_page_type_key == 't-shirts' or ftw_page_type_key == 'tee' or ftw_page_type_key == 'tees' or ftw_page_type_key == 'tshirt' or ftw_page_type_key == 'tshirts'
+        assign ftw_page_external_label = 'SELECT COLOR & SIZE'
+      endif
+      if ftw_page_external_url != blank
+        assign ftw_page_display_available = true
+      endif
       if ftw_page_product.featured_media
         assign ftw_page_img = ftw_page_product.featured_media | image_url: width: 1600
       else
@@ -710,6 +734,8 @@
         "handle": {{ ftw_page_product.handle | json }},
         "title": {{ ftw_page_product.title | json }},
         "url": {{ ftw_page_product.url | json }},
+        "externalUrl": {{ ftw_page_external_url | json }},
+        "type": {{ ftw_page_product.type | json }},
         "price": {{ ftw_page_product.price | money | json }},
         "available": {% if ftw_page_product.available %}true{% else %}false{% endif %},
         "description": {{ ftw_page_product.description | strip_html | json }},
@@ -791,7 +817,7 @@
             {%- else -%}
               <h2 id="ftw-sheet-title"></h2>
             {%- endif -%}
-            <p class="ftw-sheet__price{% if ftw_page_product != blank and ftw_page_product.available and ftw_page_product.compare_at_price > ftw_page_product.price %} is-sale{% endif %}" id="ftw-sheet-price">{%- if ftw_page_product != blank -%}{%- if ftw_page_product.available -%}{%- if ftw_page_product.compare_at_price > ftw_page_product.price -%}<span class="ftw-sale">SALE</span><s class="ftw-price__was">{{ ftw_page_product.compare_at_price | money }}</s><span class="ftw-price__now">{{ ftw_page_product.price | money }}</span>{%- else -%}{{ ftw_page_product.price | money }}{%- endif -%}{%- else -%}SOLD OUT{%- endif -%}{%- endif -%}</p>
+            <p class="ftw-sheet__price{% if ftw_page_product != blank and ftw_page_display_available and ftw_page_product.compare_at_price > ftw_page_product.price %} is-sale{% endif %}" id="ftw-sheet-price">{%- if ftw_page_product != blank -%}{%- if ftw_page_display_available -%}{%- if ftw_page_product.compare_at_price > ftw_page_product.price -%}<span class="ftw-sale">SALE</span><s class="ftw-price__was">{{ ftw_page_product.compare_at_price | money }}</s><span class="ftw-price__now">{{ ftw_page_product.price | money }}</span>{%- else -%}{{ ftw_page_product.price | money }}{%- endif -%}{%- else -%}SOLD OUT{%- endif -%}{%- endif -%}</p>
             <ul class="ftw-sheet__lines" id="ftw-sheet-lines">
               {%- if ftw_page_product != blank and ftw_page_product.description != blank -%}
                 <li>{{ ftw_page_product.description | strip_html }}</li>
@@ -800,7 +826,7 @@
             <p class="ftw-sheet__note" id="ftw-sheet-note">LIMITED DROP. NO RESTOCKS.</p>
 
             <div class="ftw-sheet__options" id="ftw-sheet-sizes">
-              {%- if ftw_page_product != blank -%}
+              {%- if ftw_page_product != blank and ftw_page_external_url == blank -%}
                 {%- for v in ftw_page_product.variants -%}
                   {%- unless v.title == 'Default Title' -%}
                     <span>{{ v.title }}{% unless v.available %} — sold out{% endunless %}</span>
@@ -809,9 +835,12 @@
               {%- endif -%}
             </div>
 
-            <button class="ftw-sheet__add" type="button" id="ftw-sheet-add">ADD TO CART</button>
+            <button class="ftw-sheet__add" type="button" id="ftw-sheet-add">{% if ftw_page_external_url != blank %}{{ ftw_page_external_label | escape }}{% else %}ADD TO CART{% endif %}</button>
             {%- if ftw_page_product != blank -%}
               <noscript>
+                {%- if ftw_page_external_url != blank -%}
+                  <a class="ftw-sheet__add" href="{{ ftw_page_external_url | escape }}" target="_blank" rel="noopener noreferrer">{{ ftw_page_external_label | escape }}</a>
+                {%- else -%}
                 {%- form 'product', ftw_page_product -%}
                   <select name="id">
                     {%- for v in ftw_page_product.variants -%}
@@ -820,6 +849,7 @@
                   </select>
                   <button type="submit">ADD TO CART</button>
                 {%- endform -%}
+                {%- endif -%}
               </noscript>
             {%- endif -%}
 
